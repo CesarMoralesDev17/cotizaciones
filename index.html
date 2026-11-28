@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cotizador | Gamers Colony</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <img src="assets/logo-gamers-colony-horizontal.png" alt="Gamers Colony" class="topbar-logo">
+      <span class="topbar-tag">Cotizador interno</span>
+    </div>
+    <div class="accent-line"></div>
+  </header>
+
+  <main class="container">
+    <form id="quoteForm" novalidate autocomplete="off">
+
+      <!-- Datos generales -->
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="step">1</span> Datos de la cotización</h2>
+        </div>
+        <div class="grid grid-3">
+          <label class="field">
+            <span>Fecha de la cotización <b class="req">*</b></span>
+            <input type="date" id="fecha" required>
+          </label>
+          <label class="field">
+            <span>N.º de cotización</span>
+            <input type="text" id="numero" maxlength="30">
+          </label>
+          <label class="field">
+            <span>Válida por (días)</span>
+            <input type="number" id="validez" min="1" step="1" value="8">
+          </label>
+          <label class="field">
+            <span>Nombre del cliente <b class="req">*</b></span>
+            <input type="text" id="cliente" required maxlength="120" placeholder="Ej. Juan Pérez">
+          </label>
+          <label class="field">
+            <span>Documento / NIT del cliente</span>
+            <input type="text" id="clienteDoc" maxlength="40" placeholder="Opcional">
+          </label>
+          <label class="field">
+            <span>Teléfono o correo del cliente</span>
+            <input type="text" id="clienteContacto" maxlength="120" placeholder="Opcional">
+          </label>
+          <label class="field">
+            <span>Nombre del asesor <b class="req">*</b></span>
+            <input type="text" id="asesor" required maxlength="120" placeholder="Ej. Ana Gómez">
+          </label>
+          <label class="field">
+            <span>Moneda</span>
+            <select id="moneda">
+              <option value="COP" selected>COP · Peso colombiano</option>
+              <option value="USD">USD · Dólar</option>
+              <option value="MXN">MXN · Peso mexicano</option>
+              <option value="PEN">PEN · Sol</option>
+              <option value="EUR">EUR · Euro</option>
+            </select>
+          </label>
+          <div class="field">
+            <span>IVA</span>
+            <div class="iva-row">
+              <input type="number" id="ivaPct" min="0" max="100" step="0.01" value="19" aria-label="Porcentaje de IVA">
+              <span class="pct">%</span>
+              <label class="check">
+                <input type="checkbox" id="ivaIncluido" checked>
+                Precios con IVA incluido
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Productos -->
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="step">2</span> Productos</h2>
+          <button type="button" class="btn btn-ghost" id="addProduct">+ Agregar producto</button>
+        </div>
+        <div id="products" class="products"></div>
+      </section>
+
+      <!-- Notas -->
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="step">3</span> Observaciones <small>(opcional)</small></h2>
+        </div>
+        <label class="field">
+          <span class="sr-only">Observaciones</span>
+          <textarea id="notas" rows="3" maxlength="800" placeholder="Ej. Garantía de 12 meses. Envío gratis en Bogotá. Precios sujetos a disponibilidad."></textarea>
+        </label>
+      </section>
+
+      <!-- Resumen + acción -->
+      <section class="card summary">
+        <div class="totals">
+          <div><span>Subtotal</span><strong id="tSubtotal">$0</strong></div>
+          <div><span id="tIvaLabel">IVA (19%)</span><strong id="tIva">$0</strong></div>
+          <div class="grand"><span>Total</span><strong id="tTotal">$0</strong></div>
+        </div>
+        <div class="actions">
+          <p id="missing" class="missing" aria-live="polite"></p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="resetBtn">Nueva cotización</button>
+            <button type="submit" class="btn btn-primary" id="generateBtn" disabled>Generar cotización</button>
+          </div>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <footer class="foot container">Gamers Colony · Tecnología · Gaming · Soporte</footer>
+
+  <template id="productTpl">
+    <article class="product">
+      <div class="product-head">
+        <span class="product-num">Producto 1</span>
+        <button type="button" class="icon-btn remove" title="Quitar producto" aria-label="Quitar producto">✕</button>
+      </div>
+      <div class="product-body">
+        <label class="dropzone" tabindex="0">
+          <input type="file" accept="image/*" class="img-input" hidden>
+          <img class="preview" alt="" hidden>
+          <span class="dz-text"><b>Imagen del producto *</b><br>Haz clic o arrastra una imagen</span>
+        </label>
+        <div class="grid grid-2">
+          <label class="field">
+            <span>Código del producto <b class="req">*</b></span>
+            <input type="text" class="p-codigo" required maxlength="40" placeholder="Ej. G614JV-N3104">
+          </label>
+          <label class="field">
+            <span>Nombre del producto <b class="req">*</b></span>
+            <input type="text" class="p-nombre" required maxlength="120" placeholder="Ej. Portátil ASUS ROG Strix G16">
+          </label>
+          <label class="field span-2">
+            <span>Descripción / especificaciones</span>
+            <textarea class="p-desc" rows="2" maxlength="400" placeholder="Ej. Intel Core i7 13650HX, RTX 4060 8 GB, 16 GB RAM, 512 GB SSD"></textarea>
+          </label>
+          <label class="field">
+            <span>Precio unitario <b class="req">*</b></span>
+            <input type="text" inputmode="decimal" class="p-precio" required placeholder="0">
+          </label>
+          <label class="field">
+            <span>Cantidad <b class="req">*</b></span>
+            <input type="number" class="p-cant" required min="1" step="1" value="1">
+          </label>
+        </div>
+      </div>
+      <div class="product-foot">Total del producto: <strong class="p-total">$0</strong></div>
+    </article>
+  </template>
+
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/logos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
