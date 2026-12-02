@@ -175,10 +175,23 @@
     };
   }
 
+  // Venta de equipo/servicio completo: un solo valor total en vez de precio por producto
+  const isBundle = () => $('#ventaCompleta').checked;
+  const bundleValue = () => parsePrice($('#valorTotal').value);
+
+  function syncBundleUI() {
+    const on = isBundle();
+    productsEl.classList.toggle('bundle', on);
+    $('.bundle-field').hidden = !on;
+  }
+
   function computeTotals(items) {
     const pct = Math.max(0, parseFloat($('#ivaPct').value) || 0) / 100;
     const incluido = $('#ivaIncluido').checked;
-    const suma = items.reduce((acc, it) => acc + it.total, 0);
+    const bv = bundleValue();
+    const suma = isBundle()
+      ? (Number.isFinite(bv) ? bv : 0)
+      : items.reduce((acc, it) => acc + it.total, 0);
     let subtotal, iva, total;
     if (incluido) {
       total = suma; subtotal = pct ? suma / (1 + pct) : suma; iva = total - subtotal;
@@ -195,6 +208,8 @@
     if (!$('#cliente').value.trim()) missing.push('nombre del cliente');
     if (!$('#asesor').value.trim()) missing.push('nombre del asesor');
     if (!products.length) missing.push('al menos un producto');
+    const bundle = isBundle();
+    if (bundle && !(bundleValue() > 0)) missing.push('valor total del equipo/servicio');
 
     products.forEach((p, i) => {
       const d = readProduct(p);
@@ -202,7 +217,7 @@
       if (!p.image) faltan.push('imagen');
       if (!d.codigo) faltan.push('código');
       if (!d.nombre) faltan.push('nombre');
-      if (!(d.precio > 0)) faltan.push('precio');
+      if (!bundle && !(d.precio > 0)) faltan.push('precio');
       if (!(d.cantidad >= 1)) faltan.push('cantidad');
       if (faltan.length) missing.push(`producto ${i + 1} (${faltan.join(', ')})`);
     });
@@ -210,6 +225,7 @@
   }
 
   function refresh() {
+    syncBundleUI();
     products.forEach((p, i) => {
       $('.product-num', p.el).textContent = `Producto ${i + 1}`;
       $('.remove', p.el).disabled = products.length === 1;
@@ -345,6 +361,9 @@
     // --- Tabla de productos ---
     const IMG_COL = 28;
     const ROW_MIN_H = 26;
+    // En venta completa no se muestran precios por producto, solo el valor total
+    const bundle = isBundle();
+    const nCols = bundle ? 5 : 7;
     const body = items.map((it, i) => [
       String(i + 1),
       '',
@@ -353,12 +372,12 @@
       String(it.cantidad),
       money(it.precio),
       money(it.total)
-    ]);
+    ].slice(0, nCols));
 
     doc.autoTable({
       startY: y,
       margin: { left: M, right: M, top: 16, bottom: 22 },
-      head: [['#', 'Imagen', 'Código', 'Producto', 'Cant.', 'Precio unit.', 'Total']],
+      head: [['#', 'Imagen', 'Código', 'Producto', 'Cant.', 'Precio unit.', 'Total'].slice(0, nCols)],
       body,
       theme: 'plain',
       styles: { font: 'helvetica', fontSize: 8.8, textColor: COLORS.text, cellPadding: { top: 3, bottom: 3, left: 2.5, right: 2.5 }, valign: 'middle', overflow: 'linebreak' },
@@ -456,9 +475,11 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(...COLORS.muted);
+    const sujeto = bundle ? 'El valor total del equipo/servicio' : 'Los precios unitarios';
     const leyenda = [
       `Valores expresados en ${currency()}.`,
-      totals.pct > 0 ? (totals.incluido ? 'Los precios unitarios incluyen IVA.' : 'Los precios unitarios no incluyen IVA.') : 'No se aplica IVA.'
+      ...(bundle ? ['Venta de equipo/servicio completo.'] : []),
+      totals.pct > 0 ? `${sujeto} ${totals.incluido ? 'incluye' : 'no incluye'}${bundle ? '' : 'n'} IVA.` : 'No se aplica IVA.'
     ];
     doc.text(leyenda, M, y + 5, { lineHeightFactor: 1.5 });
 
@@ -511,7 +532,7 @@
   // ===== Eventos =====
   form.addEventListener('input', refresh);
   form.addEventListener('change', (e) => {
-    if (e.target.id === 'moneda') $$('.p-precio').forEach(formatPriceInput);
+    if (e.target.id === 'moneda') $$('.p-precio, #valorTotal').forEach(formatPriceInput);
     refresh();
   });
   form.addEventListener('focusout', (e) => {
@@ -528,6 +549,11 @@
       catch (err) { console.error(err); alert('No se pudo generar el PDF: ' + err.message); }
       finally { generateBtn.textContent = label; refresh(); }
     }, 30);
+  });
+
+  $('#valorTotal').addEventListener('blur', (e) => formatPriceInput(e.target));
+  $('#ventaCompleta').addEventListener('change', (e) => {
+    if (e.target.checked) setTimeout(() => $('#valorTotal').focus(), 0);
   });
 
   $('#addProduct').addEventListener('click', () => {

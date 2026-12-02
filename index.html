@@ -86,6 +86,17 @@
           <h2><span class="step">2</span> Productos</h2>
           <button type="button" class="btn btn-ghost" id="addProduct">+ Agregar producto</button>
         </div>
+        <div class="bundle-box">
+          <label class="check">
+            <input type="checkbox" id="ventaCompleta">
+            Venta de equipo/servicio completo
+          </label>
+          <p class="bundle-hint">Actívalo para cotizar un solo valor total en lugar de un precio por producto.</p>
+          <label class="field bundle-field" hidden>
+            <span>Valor total del equipo/servicio completo <b class="req">*</b></span>
+            <input type="text" inputmode="decimal" id="valorTotal" placeholder="0">
+          </label>
+        </div>
         <div id="products" class="products"></div>
       </section>
 
@@ -145,7 +156,7 @@
             <span>Descripción / especificaciones</span>
             <textarea class="p-desc" rows="2" maxlength="400" placeholder="Ej. Intel Core i7 13650HX, RTX 4060 8 GB, 16 GB RAM, 512 GB SSD"></textarea>
           </label>
-          <label class="field">
+          <label class="field price-field">
             <span>Precio unitario <b class="req">*</b></span>
             <input type="text" inputmode="decimal" class="p-precio" required placeholder="0">
           </label>
