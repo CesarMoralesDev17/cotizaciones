@@ -205,7 +205,6 @@
   function validate() {
     const missing = [];
     if (!$('#fecha').value) missing.push('fecha');
-    if (!$('#cliente').value.trim()) missing.push('nombre del cliente');
     if (!$('#asesor').value.trim()) missing.push('nombre del asesor');
     if (!products.length) missing.push('al menos un producto');
     const bundle = isBundle();
@@ -215,7 +214,6 @@
       const d = readProduct(p);
       const faltan = [];
       if (!p.image) faltan.push('imagen');
-      if (!d.codigo) faltan.push('código');
       if (!d.nombre) faltan.push('nombre');
       if (!bundle && !(d.precio > 0)) faltan.push('precio');
       if (!(d.cantidad >= 1)) faltan.push('cantidad');
@@ -334,9 +332,11 @@
       return yy;
     }
 
-    const clienteRows = [['Cliente', cliente]];
+    const clienteRows = [];
+    if (cliente) clienteRows.push(['Cliente', cliente]);
     if (clienteDoc) clienteRows.push(['Documento / NIT', clienteDoc]);
     if (clienteContacto) clienteRows.push(['Contacto', clienteContacto]);
+    if (!clienteRows.length) clienteRows.push(['Cliente', 'Sin especificar']);
 
     const asesorRows = [['Asesor', asesor], ['Fecha', longDate(fecha)]];
     if (validez > 0) {

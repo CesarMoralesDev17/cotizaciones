@@ -4,12 +4,12 @@ App web estática (HTML, CSS y JavaScript) para crear cotizaciones en PDF con lo
 
 ## Cómo se usa
 
-1. Completa la fecha, el nombre del cliente y el nombre del asesor (obligatorios).
-2. Por cada producto sube la imagen y escribe código, nombre, precio unitario y cantidad (obligatorios). La descripción es opcional.
+1. Completa la fecha y el nombre del asesor (obligatorios).
+2. Por cada producto sube la imagen y escribe nombre, precio unitario y cantidad (obligatorios; en venta completa no se pide precio por producto). El código y la descripción son opcionales.
 3. Agrega más productos con **+ Agregar producto**.
 4. Cuando todo lo obligatorio está completo se habilita **Generar cotización** y se descarga el PDF.
 
-Opcionales: número de cotización (se sugiere uno automático), días de validez, documento/NIT y contacto del cliente, moneda, porcentaje de IVA (19 % por defecto, con precios con IVA incluido) y observaciones.
+Opcionales: número de cotización (se sugiere uno automático), días de validez, nombre, documento/NIT y contacto del cliente, moneda, porcentaje de IVA (19 % por defecto, con precios con IVA incluido) y observaciones.
 
 ## Publicar en GitHub Pages
 
